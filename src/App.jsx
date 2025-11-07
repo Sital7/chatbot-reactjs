@@ -1,55 +1,42 @@
-// import { useState } from 'react'
-// import reactLogo from './assets/react.svg'
-// import viteLogo from '/vite.svg'
-// import './App.css'
-
-// function App() {
-//   const [count, setCount] = useState(0)
-
-//   return (
-//     <>
-//       <div>
-//         <a href="https://vite.dev" target="_blank">
-//           <img src={viteLogo} className="logo" alt="Vite logo" />
-//         </a>
-//         <a href="https://react.dev" target="_blank">
-//           <img src={reactLogo} className="logo react" alt="React logo" />
-//         </a>
-//       </div>
-//       <h1>Vite + React</h1>
-//       <div className="card">
-//         <button onClick={() => setCount((count) => count + 1)}>
-//           count is {count}
-//         </button>
-//         <p>
-//           Edit <code>src/App.jsx</code> and save to test HMR
-//         </p>
-//       </div>
-//       <p className="read-the-docs">
-//         Click on the Vite and React logos to learn more
-//       </p>
-//     </>
-//   )
-// }
-
-// export default App
-
-
-
-
 import React from 'react'
+import Chatboticon from './components/ChatbotIcon'
+import ChatForm from './components/ChatForm'
 
 const App = () => {
   return (
     <div className='container'>
       <div className="chatbot popup">
+        {/*Chatbot Header */}
         <div className="chat-header">
           <div className="header-info">
+            <Chatboticon />
             <h2 className='logo-text'>Chatbot</h2>
           </div>
+          <button className="material-symbols-rounded">
+keyboard_arrow_down
+</button>
+        </div>
+        {/*Chatbot Body */}
+        <div className="chat-body">
+          <div className="message bot-message">
+           <Chatboticon />
+           <p>Hey there 👋<br /> How can I help you today?</p>
+         </div>
+         <div className="message user-message">
+           <p className='message-text'>Lorem ipsum dolor, sit amet</p>
+         </div>
+        </div>
+
+        {/*Chatbot Footer */}
+        <div className="chat-footer">
+          <ChatForm />
+          {/* <form action="#" className="chat-form">
+            <input type="text" placeholder='Message...' 
+            className="message-input" />
+            <button className="material-symbols-rounded">arrow_upward</button>
+          </form> */}
         </div>
       </div>
-      App
     </div>
   )
 }
@@ -61,3 +48,157 @@ export default App
 
 
 
+
+
+
+
+// // final code
+// import { useEffect, useRef, useState } from "react";
+// import Sidebar from "./components/Sidebar";
+// import Message from "./components/Message";
+// import PromptForm from "./components/PromptForm";
+// import { Menu } from "lucide-react";
+
+// const App = () => {
+//   const [isLoading, setIsLoading] = useState(false);
+//   const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth > 768);
+//   const [theme, setTheme] = useState(() => {
+//     const savedTheme = localStorage.getItem("theme");
+//     if (savedTheme) return savedTheme;
+//     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+//   });
+//   const [conversations, setConversations] = useState(() => {
+//     const saved = localStorage.getItem("conversations");
+//     return saved ? JSON.parse(saved) : [{ id: "default", title: "New Chat", messages: [] }];
+//   });
+//   const [activeConversation, setActiveConversation] = useState(() => localStorage.getItem("activeConversation") || "default");
+
+//   const messagesContainerRef = useRef(null);
+//   const typingInterval = useRef(null);
+
+//   useEffect(() => { localStorage.setItem("activeConversation", activeConversation); }, [activeConversation]);
+//   useEffect(() => { localStorage.setItem("conversations", JSON.stringify(conversations)); }, [conversations]);
+//   useEffect(() => {
+//     localStorage.setItem("theme", theme);
+//     document.documentElement.classList.toggle("dark", theme === "dark");
+//   }, [theme]);
+
+//   const currentConversation = conversations.find(c => c.id === activeConversation) || conversations[0];
+
+//   const scrollToBottom = () => {
+//     messagesContainerRef.current?.scrollTo({ top: messagesContainerRef.current.scrollHeight, behavior: "smooth" });
+//   };
+//   useEffect(() => { scrollToBottom(); }, [conversations, activeConversation]);
+
+//   const typingEffect = (text, messageId) => {
+//     let textElement = document.querySelector(`#${messageId} .text`);
+//     if (!textElement) return;
+//     setConversations(prev =>
+//       prev.map(conv => conv.id === activeConversation ? {
+//         ...conv,
+//         messages: conv.messages.map(msg => msg.id === messageId ? { ...msg, content: "", loading: true } : msg)
+//       } : conv)
+//     );
+//     textElement.textContent = "";
+//     const words = text.split(" ");
+//     let wordIndex = 0, currentText = "";
+//     clearInterval(typingInterval.current);
+//     typingInterval.current = setInterval(() => {
+//       if (wordIndex < words.length) {
+//         currentText += (wordIndex === 0 ? "" : " ") + words[wordIndex++];
+//         textElement.textContent = currentText;
+//         setConversations(prev =>
+//           prev.map(conv => conv.id === activeConversation ? {
+//             ...conv,
+//             messages: conv.messages.map(msg => msg.id === messageId ? { ...msg, content: currentText, loading: true } : msg)
+//           } : conv)
+//         );
+//         scrollToBottom();
+//       } else {
+//         clearInterval(typingInterval.current);
+//         setConversations(prev =>
+//           prev.map(conv => conv.id === activeConversation ? {
+//             ...conv,
+//             messages: conv.messages.map(msg => msg.id === messageId ? { ...msg, content: currentText, loading: false } : msg)
+//           } : conv)
+//         );
+//         setIsLoading(false);
+//       }
+//     }, 40);
+//   };
+
+//   const generateResponse = async (conversation, botMessageId) => {
+//     const formattedMessages = conversation.messages?.map(msg => ({
+//       role: msg.role === "bot" ? "model" : msg.role,
+//       parts: [{ text: msg.content }]
+//     }));
+//     try {
+//       const res = await fetch(import.meta.env.VITE_API_URL, {
+//         method: "POST",
+//         headers: { "Content-Type": "application/json" },
+//         body: JSON.stringify({ contents: formattedMessages })
+//       });
+//       const data = await res.json();
+//       if (!res.ok) throw new Error(data.error?.message || "API Error");
+//       const responseText = data.candidates[0].content.parts[0].text.replace(/\*\*([^*]+)\*\*/g, "$1").trim();
+//       typingEffect(responseText, botMessageId);
+//     } catch (error) {
+//       setIsLoading(false);
+//       setConversations(prev =>
+//         prev.map(conv => conv.id === activeConversation ? {
+//           ...conv,
+//           messages: conv.messages.map(msg => msg.id === botMessageId ? { ...msg, content: error.message, loading: false, error: true } : msg)
+//         } : conv)
+//       );
+//     }
+//   };
+
+//   return (
+//     <div className={`app-container ${theme === "light" ? "light-theme" : "dark-theme"}`}>
+//       <div className={`overlay ${isSidebarOpen ? "show" : "hide"}`} onClick={() => setIsSidebarOpen(false)}></div>
+//       <Sidebar
+//         conversations={conversations}
+//         setConversations={setConversations}
+//         activeConversation={activeConversation}
+//         setActiveConversation={setActiveConversation}
+//         theme={theme}
+//         setTheme={setTheme}
+//         isSidebarOpen={isSidebarOpen}
+//         setIsSidebarOpen={setIsSidebarOpen}
+//       />
+//       <main className="main-container">
+//         <header className="main-header">
+//           <button onClick={() => setIsSidebarOpen(true)} className="sidebar-toggle">
+//             <Menu size={18} />
+//           </button>
+//         </header>
+//         {currentConversation.messages.length === 0 ? (
+//           <div className="welcome-container">
+//             <img className="welcome-logo" src="gemini.png" alt="Gemini Logo" />
+//             <h1 className="welcome-heading">Message Gemini</h1>
+//             <p className="welcome-text">Ask me anything about any topic. I'm here to help!</p>
+//           </div>
+//         ) : (
+//           <div className="messages-container" ref={messagesContainerRef}>
+//             {currentConversation.messages.map(message => <Message key={message.id} message={message} />)}
+//           </div>
+//         )}
+//         <div className="prompt-container">
+//           <div className="prompt-wrapper">
+//             <PromptForm
+//               conversations={conversations}
+//               setConversations={setConversations}
+//               activeConversation={activeConversation}
+//               generateResponse={generateResponse}
+//               isLoading={isLoading}
+//               setIsLoading={setIsLoading}
+//             />
+//           </div>
+//           <p className="disclaimer-text">Sital Khatri</p>
+//         </div>
+//       </main>
+//     </div>
+//   );
+// };
+
+// export default App;
